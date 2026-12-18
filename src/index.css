@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0A0A0A;
+  --surface: #131313;
+  --surface-hover: #1A1A1A;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #F5F5F5;
+  --muted: #A3A3A3;
+  --lime: #C6F10E;
+  --lime-hover: #D4FF26;
+  --white: #FFFFFF;
+  --white-hover: #E5E5E5;
+
+  /* Verdict & severity status colours only */
+  --danger: #DC143C;
+  --warn: #CC5500;
+  --safe: #34D399;
+
+  /* Interactive background spotlight */
+  --reveal-radius: 110px;
+  --reveal-feather: 45px;
+  --reveal-brightness: 0.55;
+
+  accent-color: var(--lime);
+}
+
+* {
+  accent-color: var(--lime);
+}
+
+/* Inputs, textareas, selects, and custom dropdown triggers use border color change on focus — never outline/ring */
+input:focus,
+input:focus-visible,
+textarea:focus,
+textarea:focus-visible,
+select:focus,
+select:focus-visible,
+[data-dropdown-trigger]:focus,
+[data-dropdown-trigger]:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Keyboard focus outline for buttons, links, and interactive controls */
+button:not([data-dropdown-trigger]):focus-visible,
+a:focus-visible,
+[tabindex]:not([data-dropdown-trigger]):focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--lime);
+  color: #0A0A0A;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  min-height: 100vh;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Inter Tight', 'Inter', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.04em;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Accessibility & device handling for interactive matrix background */
+@media (hover: none) {
+  .interactive-bg-spotlight {
+    display: none !important;
+  }
+}
+
+.dock-scroll-area {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.dock-scroll-area::-webkit-scrollbar {
+  display: none;
+}
+
+/* Dropdown menu open animation */
+@keyframes dropdown-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-dropdown-enter {
+  animation: dropdown-enter 120ms ease-out forwards;
+}
+
+/* Staggered report section entrance */
+@keyframes report-section-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-report-in {
+  opacity: 0;
+  animation: report-section-in 220ms ease-out forwards;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .interactive-bg-spotlight {
+    transition: none !important;
+  }
+  .animate-dropdown-enter {
+    animation: none !important;
+  }
+  .animate-report-in {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0A0A0A;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--lime);
+}

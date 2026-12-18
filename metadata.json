@@ -1,0 +1,6 @@
+{
+  "name": "TrustCheck",
+  "description": "Comprehensive URL security analyzer providing risk scoring, SSL certificate inspection, security header audit, RDAP domain age, and collaborative threat intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
