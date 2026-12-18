@@ -1,89 +1,118 @@
-# TrustCheck — Enterprise URL Security Analyzer & Intelligence Platform
+# TrustCheck
 
-TrustCheck is an enterprise-grade URL security application that combines automated transport/certificate diagnostics, real-time RDAP verification, collaborative threat intelligence, community incident sharing, and expert security research publications.
+**From suspicious links to explainable security intelligence.**  
+A full-stack URL security analyzer and community threat-intelligence platform that turns live network diagnostics, registry lookups, external vendor reputation checks, and user-submitted abuse reports into a clear, actionable risk verdict.
 
----
-
-## Quick Setup & Running Locally
-
-### 1. Install Dependencies
-```bash
-npm install
-```
-
-### 2. Configure Environment Variables
-Copy `.env.example` to `.env` if custom configurations are needed:
-```bash
-cp .env.example .env
-```
-Default Administrator credentials:
-- `ADMIN_PASSWORD`: Configures access to `/admin` (defaults to `admin123` if unset).
-
-### 3. Start the Development Server
-```bash
-npm run dev
-```
-The server will start on port `3000` (`http://localhost:3000`).
-
-### 4. Production Build
-```bash
-npm run build
-npm start
-```
+> *"Don't just trust a padlock — inspect the domain, the certificate, the headers, and the community evidence behind it."*
 
 ---
 
-## Application Pages & Structure
+## 💡 The Problem
 
-1. **Home (`/`)**:
-   - Informational landing page featuring the core value proposition.
-   - Inline URL scanner launcher with prefill and auto-scan capabilities.
-   - "What We Check" feature breakdown (URL analysis, TLS certificates, defensive headers, community reports).
-   - "How It Works" 3-step procedural guide.
-   - Real-time database telemetry (Total Scans, Total Community Reports, Total Discussions).
-   - Latest 3 research publications from the Blog.
+Modern phishing sites frequently use valid HTTPS certificates, lookalike domains, and short-lived infrastructure that appear legitimate at a glance. Everyday users rarely have a simple way to inspect what sits behind a link before clicking—such as how recently a domain was registered, whether its certificate matches the host, whether defensive browser headers are present, or whether security vendors and visitors have already flagged it.
 
-2. **Scan (`/scan`)**:
-   - Automated socket-level security inspector.
-   - Computes weighted Risk Scores (0–100) and verdicts (**Safe**, **Suspicious**, **Dangerous**).
-   - Detailed inspection across URL naming heuristics, SSL/TLS certificates, HTTP defensive headers, and RDAP registration age.
-
-3. **Threat Feed (`/threat-feed`)**:
-   - Aggregated repository of reported suspicious domains.
-   - Filter by threat classification (Phishing, Fake payment link, Fake job portal, Malware, Other).
-   - Keyword search and server-side pagination.
-   - One-click CSV export (`/api/threat-feed/export-csv`).
-
-4. **Report a Site (`/report`)**:
-   - Community threat reporting interface with 24-hour duplicate prevention per IP per domain.
-
-5. **History (`/history`)**:
-   - Persistent log of the 20 most recent scans stored in SQLite. Click any row to reopen the full diagnostic report.
-
-6. **Community (`/community` & `/community/:id`)**:
-   - Peer discussion forum for sharing phishing experiences, prevention advice, opinions, and questions.
-   - Strict XSS protection: all user content is stored and rendered as plain text (URLs are never rendered as clickable anchors).
-   - Post filtering by category, keyword search, pagination, and sorting by Newest or Most Helpful.
-   - "Helpful" vote tracking (1 vote per IP per post).
-   - Flagging mechanism: posts with 3 or more flags are automatically hidden from public view and routed to the moderation queue.
-   - Optional suspicious URL linking: automatically logs reported targets into the Threat Feed.
-   - Rate limited to 5 posts and 20 comments per hour per client IP.
-
-7. **Blog Publications (`/blog` & `/blog/:slug`)**:
-   - Educational articles on quishing (QR phishing), recruitment fraud, UPI payment scams, AI voice cloning, and certificate authority trust chains.
-   - Clean, readable column layout (~700px width) with safe Markdown parsing.
-   - "How to Stay Safe" summary checklist and related research recommendations.
-
-8. **Admin Portal (`/admin`)**:
-   - Protected administration console accessed via `/admin` (not linked in public navigation).
-   - Password authentication backed by HttpOnly session cookies.
-   - Full publication lifecycle management: create, edit, live-preview Markdown, and delete blog posts.
-   - Community moderation queue: review flagged discussions, clear flags/restore posts, or permanently purge abusive records.
+**TrustCheck** brings these checks together in one place: instead of relying on a single indicator, it runs multiple live diagnostics and combines them with threat intelligence and clear user guidance into an easy-to-understand report.
 
 ---
 
-## Security Safeguards
-- **SSRF Immunity**: Prohibits connections to private, loopback, link-local, and multicast IP ranges (RFC 1918, RFC 3927, RFC 6890, RFC 4193).
-- **Socket Safety**: 10-second timeout on all outbound requests with zero iframe execution.
-- **SQL Sanitization**: All database operations execute through parameterized SQLite statements.
-- **Plaintext User Content**: Strict absence of clickable anchors in community user content to prevent malicious drive-by links.
+## ✨ Key Features
+
+| Capability | What it does |
+| --- | --- |
+| 🔍 **URL & host analysis** | Inspects link structure, subdomain depth, encoding patterns, and potential brand lookalikes. |
+| 🔒 **TLS/SSL certificate check** | Verifies HTTPS certificate validity, expiration, trusted issuer chain, and hostname matching. |
+| 🛡️ **Security header audit** | Checks HTTPS redirection and key defensive HTTP response headers. |
+| 🕰️ **Domain age lookup** | Queries public RDAP registries to surface domain registration age and registrar details. |
+| 🌐 **Threat database & vendor analysis** | Optionally checks external threat feeds (such as VirusTotal and Google Safe Browsing) to surface threat categories, vendor-by-vendor verdicts, and actionable do/don't guidance. |
+| 📊 **Explainable risk scoring** | Produces an overall risk score (`0–100`), verdict (`Safe`, `Suspicious`, `Dangerous`), and downloadable PDF report. |
+| 🚨 **Community threat reporting** | Lets visitors report suspicious URLs to help warn future users. |
+| 💬 **Community discussions** | Categorized discussion board with search, helpful votes, comments, and moderation support. |
+| 📚 **Security articles** | Educational guides covering common online scams, phishing tactics, and web security fundamentals. |
+
+---
+
+## 🔁 How It Works
+
+When a user submits a URL for scanning:
+
+1. **Input & Target Validation** — Normalizes the web address and verifies that the target resolves to a valid public host, returning clear diagnostics if a domain does not exist or is unreachable.
+2. **Concurrent Live Checks** — Evaluates URL structure, inspects the TLS certificate, audits HTTP headers/redirects, and queries RDAP registration records.
+3. **Community & Threat Intelligence** — Checks community-reported domains and external threat-intelligence feeds (including vendor analysis and threat categories when configured).
+4. **Risk Verdict, Guidance & PDF Export** — Combines all findings into a weighted `0–100` score with plain-language explanations, recommended safety actions, and one-click PDF export.
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 19, TypeScript, Vite, Tailwind CSS v4, Motion, Lucide React |
+| **3D Visuals** | Three.js |
+| **PDF Export** | jsPDF, jsPDF-AutoTable |
+| **Backend** | Node.js, Express |
+| **Database** | SQLite |
+| **Deployment** | Vercel (Static SPA + Serverless Functions) |
+
+---
+
+## 🏗️ Architecture
+
+```text
+Browser (React + Vite SPA)
+   │
+   ├── Pages & Static Assets ──────────► CDN / Static Hosting
+   │
+   └── API Requests ───────────────────► Express Backend (Serverless / Node)
+                                              │
+                ┌─────────────────────────────┼─────────────────────────────┐
+                ▼                             ▼                             ▼
+       Live Diagnostic Checks       Risk Scoring & Guidance      Database & Threat Intel
+   (URL, TLS, Headers, RDAP)       (0–100 Score & Actions)     (Scans, Reports, Articles)
+```
+
+---
+
+## 📁 Project Structure
+
+```text
+TrustCheck/
+├── api/            # Serverless API entrypoint
+├── public/         # Static assets
+├── server/         # Backend API, diagnostic modules & data layer
+├── src/            # React frontend (components, pages & utilities)
+├── index.html      # Application entry HTML
+├── package.json    # Project scripts and dependencies
+├── server.ts       # Local development server
+├── tsconfig.json   # TypeScript configuration
+├── vercel.json     # Deployment routing configuration
+└── vite.config.ts  # Frontend bundler configuration
+```
+
+---
+
+## 🚀 Getting Started
+
+### Local Development
+1. Clone the repository and install dependencies:
+   ```bash
+   git clone <your-repo-url>
+   cd TrustCheck
+   npm install
+   ```
+2. Configure any optional environment variables in a local `.env` file (based on `.env.example`)—never commit `.env` to version control.
+3. Start the development server:
+   ```bash
+   npm run dev
+   ```
+   Open `http://localhost:3000` in your browser.
+
+### Deploying to Vercel
+1. Push the repository to GitHub and import it in **Vercel**.
+2. Add any optional API keys or configuration variables in **Vercel → Project Settings → Environment Variables**.
+3. Deploy—routing and build settings are preconfigured.
+
+---
+
+## ⚠️ Disclaimer
+
+TrustCheck provides informational security diagnostics based on public records, live server responses, optional external threat feeds, and community reports at the time of each scan. A low risk score is a helpful signal, not a guarantee that a website is safe.
